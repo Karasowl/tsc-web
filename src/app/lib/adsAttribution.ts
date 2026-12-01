@@ -135,6 +135,22 @@ const formatSummary = (attribution: AdsAttribution) => {
   return parts.join(' | ');
 };
 
+const pathOnly = (value: string) => {
+  try {
+    return new URL(value).pathname;
+  } catch {
+    return '';
+  }
+};
+
+const siteName = (value: string) => {
+  try {
+    return new URL(value).hostname.replace(/^www\./, '').replace(/\./g, ' ');
+  } catch {
+    return '';
+  }
+};
+
 const getAttributionFields = (attribution: AdsAttribution) => {
   const { params } = attribution;
 
@@ -153,9 +169,11 @@ const getAttributionFields = (attribution: AdsAttribution) => {
     ads_matchtype: params.matchtype || '',
     ads_network: params.network || '',
     ads_device: params.device || '',
-    landing_url: attribution.landing_url,
-    landing_current_url: typeof window !== 'undefined' ? window.location.href : '',
-    landing_referrer: attribution.landing_referrer,
+    // Sin direcciones completas: el filtro de Formspree retiene en silencio los
+    // envíos que traen URLs (probado el 23-nov-2026) y el correo nunca llega.
+    landing_url: pathOnly(attribution.landing_url),
+    landing_current_url: typeof window !== 'undefined' ? window.location.pathname : '',
+    landing_referrer: siteName(attribution.landing_referrer),
     landing_captured_at: attribution.captured_at,
   };
 };
@@ -183,7 +201,8 @@ export const trackLeadIntentClick = ({ channel, placement, href }: LeadIntentCli
     event_label: placement,
     lead_channel: channel,
     lead_placement: placement,
-    lead_href: href,
+    // Sin el texto del mensaje: aquí no viaja ningún dato de la persona.
+    lead_href: href.split('?')[0],
     page_path: window.location.pathname,
     page_title: document.title,
     ...fields,

@@ -6,6 +6,8 @@ import { useState, FormEvent } from 'react';
 import { FaArrowRight, FaCheckCircle } from 'react-icons/fa';
 import { useI18n } from '../i18n/I18nContext';
 import { appendAdsAttributionToFormData } from '@/app/lib/adsAttribution';
+import { markLeadSent } from '@/app/lib/leadSession';
+import { newFolio, sendLead } from '@/app/lib/sendLead';
 
 const selectClass = "w-full bg-black/50 border border-white/10 rounded-lg py-3 px-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500/60 transition-all appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27%239ca3af%27%3e%3cpath%20fill-rule=%27evenodd%27%20d=%27M5.23%207.21a.75.75%200%20011.06.02L10%2011.06l3.71-3.83a.75.75%200%20111.08%201.04l-4.25%204.39a.75.75%200%2001-1.08%200L5.21%208.27a.75.75%200%2001.02-1.06z%27%20clip-rule=%27evenodd%27/%3e%3c/svg%3e')] bg-no-repeat bg-[right_1rem_center] pr-10";
 
@@ -21,23 +23,21 @@ const ContactForm = () => {
 
     const form = event.currentTarget;
     const data = new FormData(form);
+    const folio = newFolio();
+    data.set('folio', folio);
+    data.set('landing', '/');
+    data.set('_subject', `Cotización web: ${data.get('empresa')} (/) folio ${folio}`);
     appendAdsAttributionToFormData(data);
 
     try {
-      const response = await fetch("https://formspree.io/f/xnnvdqdo", {
-        method: 'POST',
-        body: data,
-        headers: { 'Accept': 'application/json' },
-      });
-
-      if (response.ok) {
-        setStatus('success');
-        form.reset();
-        window.location.href = '/thankyou.html';
-      } else {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Algo salió mal.");
-      }
+      const ways = await sendLead(data);
+      setStatus('success');
+      form.reset();
+      markLeadSent(
+        `Soy ${data.get('nombre')} de ${data.get('empresa')}. Teléfono: ${data.get('telefono')}. Folio ${folio}.`,
+        ways,
+      );
+      window.location.href = '/thankyou.html';
     } catch {
       setStatus('error');
       setErrorMessage(t('contactForm.error'));

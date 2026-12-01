@@ -3,12 +3,27 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 import { FaWhatsapp, FaArrowUp } from 'react-icons/fa';
 import TrackedLeadLink from '@/app/components/TrackedLeadLink';
 
+// Las landings de anuncios traen su propia barra de contacto y no cargan el
+// chatbot, para que la página abra rápido. La de gracias ya trae su WhatsApp.
+const AD_LANDINGS = [
+  '/thankyou',
+  '/seguridad-privada-toluca',
+  '/seguridad-privada-metepec',
+  '/seguridad-privada-edomex',
+  '/seguridad-privada-empresas',
+  '/seguridad-privada-autorizada',
+  '/guardias-intramuros',
+];
+
 const FloatingButtons = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const pathname = usePathname();
+  const isAdLanding = AD_LANDINGS.some((path) => pathname?.startsWith(path));
 
   // Muestra el botón "Subir" solo si el usuario ha hecho scroll hacia abajo
   useEffect(() => {
@@ -32,6 +47,8 @@ const FloatingButtons = () => {
       behavior: 'smooth',
     });
   };
+
+  if (isAdLanding) return null;
 
   return (
     <>

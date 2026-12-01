@@ -15,9 +15,11 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Ninguna página la usa en la primera pantalla, así que no se precarga.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -73,9 +75,15 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        {/* La conversión del formulario se cuenta al abrir /thankyou.html. Ahí las etiquetas
+            solo se cargan si el formulario avisó que el envío salió bien (leadSession.ts),
+            para que abrir o recargar esa página no cuente como formulario. */}
         <Script id="google-tag-manager" strategy="beforeInteractive">
           {`
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+            (function(w,d,s,l,i){
+            if(/^\\/thankyou/.test(w.location.pathname)){try{w.sessionStorage.setItem('tsc_t','1');var ok=w.sessionStorage.getItem('tsc_lead_ok');
+            w.sessionStorage.removeItem('tsc_lead_ok');if(ok!=='1')return;}catch(e){}}
+            w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
