@@ -1,8 +1,13 @@
 // src/app/thankyou/page.tsx
 
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import { FaCheckCircle, FaWhatsapp, FaHome } from 'react-icons/fa';
-import TrackedLeadLink from '@/app/components/TrackedLeadLink';
+import ThankYouWhatsApp from '@/app/components/ThankYouWhatsApp';
+
+export const metadata: Metadata = {
+  title: 'Solicitud recibida | TSC Seguridad Privada',
+  robots: { index: false, follow: false },
+};
 
 export default function ThankYouPage() {
   return (
@@ -24,47 +29,31 @@ export default function ThankYouPage() {
         {/* Descripción */}
         <div className="space-y-4">
           <p className="text-xl text-gray-300">
-            Hemos recibido tu solicitud y nos pondremos en contacto contigo a la brevedad.
+            Recibimos su solicitud.
           </p>
           <p className="text-lg text-gray-400">
-            Un asesor de <span className="text-red-500 font-semibold">TSC Seguridad Privada</span> se comunicará contigo en las próximas <span className="font-semibold">24 horas</span> para brindarte una cotización personalizada.
+            Un asesor de <span className="text-red-500 font-semibold">TSC Seguridad Privada</span> le llama a más tardar el siguiente día hábil.
           </p>
         </div>
 
-        {/* Información adicional */}
-        <div className="bg-gray-800/50 ring-1 ring-white/10 rounded-xl p-6">
-          <h3 className="text-lg font-semibold mb-3">¿Necesitas atención inmediata?</h3>
-          <p className="text-gray-400 mb-4">
-            Si tu solicitud es urgente, contáctanos directamente por WhatsApp
-          </p>
-          <TrackedLeadLink
-            channel="whatsapp"
-            placement="thankyou_whatsapp"
-            href="https://api.whatsapp.com/send/?phone=5217291068887&text=%C2%A1Hola!%20Acabo%20de%20enviar%20el%20formulario%20y%20necesito%20atenci%C3%B3n%20inmediata."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
-          >
-            <FaWhatsapp className="text-2xl" />
-            Contactar por WhatsApp
-          </TrackedLeadLink>
-        </div>
+        {/* WhatsApp, con los datos que la persona escribió */}
+        <ThankYouWhatsApp className="inline-flex items-center gap-3 bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+          <FaWhatsapp className="text-2xl" />
+          Mandarla por WhatsApp
+        </ThankYouWhatsApp>
 
         {/* Botones de acción */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-          <Link
+          {/* Enlace normal, para que el inicio cargue sus etiquetas. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
             href="/"
             className="inline-flex items-center justify-center gap-2 bg-red-700 hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg transition-colors"
           >
             <FaHome />
-            Volver al Inicio
-          </Link>
+            Volver al inicio
+          </a>
         </div>
-
-        {/* Pie de nota */}
-        <p className="text-sm text-gray-500 pt-8">
-          Revisa tu bandeja de entrada (y spam) para más información
-        </p>
       </div>
     </main>
   );

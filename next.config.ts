@@ -4,11 +4,23 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  // La landing vieja seguía publicada en /cotizaciones, con un WhatsApp que no es de TSC.
+  // Las cotizaciones HTML de los clientes no cambian.
+  async redirects() {
+    return [
+      { source: '/cotizaciones', destination: '/', permanent: false },
+      { source: '/cotizaciones/index.html', destination: '/', permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       {
         source: '/thankyou.html',
         destination: '/thankyou',
+      },
+      {
+        source: '/aviso-privacidad',
+        destination: '/cotizaciones/aviso-privacidad.html',
       },
       // Rewrites para las cotizaciones HTML (con y sin extensión)
       {
